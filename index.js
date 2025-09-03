@@ -6,72 +6,70 @@ const data = JSON.parse(readFileSync('dummy.json', 'utf-8'));
 const products = data.products;
 
 const server = express();
-const morgan = require('morgan');
+// const morgan = require('morgan');
 
 
 
 //custom middleware
 server.use(express.json())
-// server.use(express.urlencoded())
 
 server.use(express.static('public'))
 
-server.use(morgan('default'))
-
-
-//middleware
-// server.use((req, res, next) => {
-//     console.log(
-//         req.get('User-Agent'),
-//         req.method,
-//         req.pipe,
-//         req.hostname,
-//         new Date())
-//     next()
-// })
-
-const auth = (req, res, next) => {
-    console.log()
-    if (req.body.password == '123') {
-        next()
-    } else {
-        res.sendStatus(401)
-    }
-
-}
+// server.use(morgan('default'))
 
 
 //API END-POINT 
 
-server.get('/', auth, (req, res) => {
-    res.json({ type: 'GET' })
+//products
+//API root , BASE URL, example - google.com/api/v2/
+
+//CRUD API's
+
+//CREATE API
+server.post('/products', (req, res) => {
+    console.log(req.body)
+    products.push(req.body)
+    res.status(201).json(req.body)
 })
 
-server.post('/', auth, (req, res) => {
-    res.json({ type: 'POST' })
+//Read API - GET/ Products
+server.get('/products', (req, res)=>{
+    res.json(products)
+})
+//ALL THIS IS FOR TO GET SOECIFIC PRODUCT
+server.get('/products/:id', (req, res) => {
+    const id = +req.params.id  // + sign is for to convert it into numeric
+    const product = products.find(p => p.id === id)
+    res.json(product)
 })
 
-server.put('/', auth, (req, res) => {
-    res.json({ type: 'PUT' })
+//UPDATE PUT API 
+server.put('/products/:id', (req, res) => {
+    const id = +req.params.id  // + sign is for to convert it into numeric
+    const productIdx = products.findIndex(p => p.id === id)
+    products.splice(productIdx,1, {...req.body,  id:id} )            
+    res.status(201).json()
 })
 
-server.delete('/', auth, (req, res) => {
-    res.json({ type: 'DELETE' })
+//PATCH-> also update and do not overwrite like put
+server.patch('/products/:id', (req, res) => {
+    const id = +req.params.id  // + sign is for to convert it into numeric
+    const productIdx = products.findIndex(p => p.id === id)
+    products.splice(productIdx,1, {...products ,...req.body} )            
+    res.status(201).json()
 })
 
-server.patch('/', auth, (req, res) => {
-    res.json({ type: 'PATCH' })
+//DELTE API 
+server.delete('/products/:id', (req, res) => {
+    const id = +req.params.id  // + sign is for to convert it into numeric
+    const productIdx = products.findIndex(p => p.id === id)
+    const product = products[productIdx]
+
+    products.splice(productIdx, 1 )            
+    res.status(201).json(product)
 })
 
 
-server.get('/', auth, (req, res) => {  //this is how an any api shoul be made through
-    // res.status(201).send('<h1>hello</h1>')
-    // res.sendStatus(404)
-    // res.send('<h1>hello<./h1>')
-    //  res.sendFile(path.join('/Users/Dev%20Sahu/Desktop/Node_app/index.html'));
-    // res.json(products)
-
-})
 
 server.listen(8080, () => {
     console.log('server started')
